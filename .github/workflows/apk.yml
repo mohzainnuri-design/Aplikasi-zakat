@@ -19,6 +19,7 @@ jobs:
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap init "Kalkulator Zakat" com.mohzainnuri.zakat --web-dir=www
           npx cap add android
+          mkdir assets && cp icon.png assets/logo.png && npx --yes @capacitor/assets@3 generate --android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
