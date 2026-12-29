@@ -19,7 +19,7 @@ jobs:
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap init "Kalkulator Zakat" com.mohzainnuri.zakat --web-dir=www
           npx cap add android
-          rm -rf android/app/src/main/res/mipmap-anydpi-v26 && for f in android/app/src/main/res/mipmap-*/ic_launcher*.png; do convert icon.png -resize $(identify -format %wx%h $f) $f; done
+          sudo apt-get update && sudo apt-get install -y imagemagick && rm -rf android/app/src/main/res/mipmap-anydpi-v26 && for f in android/app/src/main/res/mipmap-*/ic_launcher*.png; do convert icon.png -resize $(identify -format %wx%h $f) $f; done
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
