@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalkulator Zakat</title>
+<meta name="claude:search" content="Kalkulator zakat berbahasa Indonesia untuk zakat maal, penghasilan, dan fitrah. Pengguna mengisi harta atau penghasilan dan harga emas atau beras, lalu melihat nisab dan jumlah zakat.">
+<style>
+:root{color-scheme:light;--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#52706a;--accent:#0f6b55;--on:#fff;--line:#c5d9d1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1f1b;--card:#172d27;--ink:#e6f2ed;--muted:#9dbab1;--accent:#5fd0ae;--on:#08201a;--line:#2d4a42}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1f1b;--card:#172d27;--ink:#e6f2ed;--muted:#9dbab1;--accent:#5fd0ae;--on:#08201a;--line:#2d4a42}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:1.25rem}
+h1{margin:0 0 1rem;font-size:1.6rem}
+nav{display:flex;gap:.4rem;margin-bottom:1rem}
+button{flex:1;padding:.6rem;border:1px solid var(--line);border-radius:2rem;background:var(--card);color:var(--ink);font:inherit}
+button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+label{display:block;margin:.8rem 0 .25rem}
+input{width:100%;padding:.7rem;border:1px solid var(--line);border-radius:.5rem;background:var(--card);color:var(--ink);font:inherit}
+output{display:block;margin-top:1.25rem;padding:1.25rem;border-radius:1rem;background:var(--accent);color:var(--on)}
+output b{display:block;font-size:1.9rem;overflow-wrap:anywhere}
+p{color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Kalkulator Zakat</h1>
+<nav>
+<button data-t="maal">Maal</button>
+<button data-t="hasil">Penghasilan</button>
+<button data-t="fitrah">Fitrah</button>
+</nav>
+<div id="form"></div>
+<output id="out" aria-live="polite"></output>
+<p id="note"></p>
+</main>
+<script>
+const T={
+maal:{f:[['harta','Total harta: tabungan, emas, investasi (Rp)'],['utang','Utang jatuh tempo (Rp)'],['emas','Harga emas hari ini per gram (Rp)']],n:'Nisab setara 85 gram emas, tarif 2,5%, untuk harta yang sudah dimiliki 1 tahun (haul).'},
+hasil:{f:[['gaji','Penghasilan per bulan (Rp)'],['emas','Harga emas hari ini per gram (Rp)']],n:'Nisab per bulan dihitung dari 85 gram emas dibagi 12, tarif 2,5%. Lembaga zakat bisa menetapkan angka nisab sendiri.'},
+fitrah:{f:[['jiwa','Jumlah jiwa'],['beras','Harga beras per kg (Rp)']],n:'Dihitung 2,5 kg beras per jiwa. Sebagian daerah memakai 3,5 liter atau nominal uang yang ditetapkan setempat.'}};
+const V={};let t='maal';
+try{Object.assign(V,JSON.parse(localStorage.getItem('zakat')||'{}'))}catch(e){}
+const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+const num=k=>Number(V[k]||0);
+function hitung(){
+const o=document.getElementById('out');
+const perlu=t==='fitrah'?['jiwa','beras']:t==='maal'?['harta','emas']:['gaji','emas'];
+if(!perlu.every(k=>num(k)>0)){o.textContent='Isi data di atas untuk melihat zakat Anda.';return}
+if(t==='fitrah'){const kg=num('jiwa')*2.5;o.innerHTML='Zakat fitrah<b>'+rp(kg*num('beras'))+'</b>atau '+kg.toLocaleString('id-ID')+' kg beras';return}
+const harta=t==='maal'?num('harta')-num('utang'):num('gaji');
+const nisab=85*num('emas')/(t==='maal'?1:12);
+o.innerHTML=(harta>=nisab?(t==='maal'?'Zakat yang dibayar':'Zakat per bulan')+'<b>'+rp(harta*.025)+'</b>':'<b>Belum wajib zakat</b>')+'Nisab: '+rp(nisab);
+}
+function tampil(){
+document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+document.getElementById('form').innerHTML=T[t].f.map(([k,l])=>`<label for="${k}">${l}</label><input id="${k}" type="text" inputmode="numeric">`).join('');
+T[t].f.forEach(([k])=>{const i=document.getElementById(k);const fmt=()=>i.value=V[k]?Number(V[k]).toLocaleString('id-ID'):'';fmt();
+i.oninput=()=>{V[k]=i.value.replace(/\D/g,'').slice(0,15);fmt();try{localStorage.setItem('zakat',JSON.stringify(V))}catch(e){}hitung()}});
+document.getElementById('note').textContent=T[t].n;
+hitung();
+}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{t=b.dataset.t;tampil()});
+tampil();
+</script>
+</body>
+</html>
