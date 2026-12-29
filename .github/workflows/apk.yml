@@ -1,4 +1,4 @@
-name: Rakit APK.name: Rakit APK
+name: Rakit APK
 on: [push, workflow_dispatch]
 jobs:
   apk:
